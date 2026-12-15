@@ -1,3 +1,5 @@
+import heapq
+
 def binary_search(sorted_items, target):
     """Return the index of target in a sorted list, or -1 if it is not there."""
     low = 0
@@ -59,3 +61,50 @@ def top_k_heaviest(parcels, k):
         return []
     ordered = sorted(parcels, key=lambda p: (-p[1], p[0]))
     return [parcel_id for parcel_id, _ in ordered[:k]]
+
+
+def build_graph(rows):
+    """Build a two-way road graph: {town: {neighbour: km}}."""
+    graph = {}
+    for town_a, town_b, km in rows:
+        graph.setdefault(town_a, {})[town_b] = km
+        graph.setdefault(town_b, {})[town_a] = km
+    return graph
+
+
+def shortest_route(graph, start, end):
+    """Return (total_km, [towns]) of the shortest route using Dijkstra, or (None, [])."""
+    if start not in graph:
+        raise ValueError(f"Unknown town: {start}")
+    if end not in graph:
+        raise ValueError(f"Unknown town: {end}")
+    if start == end:
+        return (0, [start])
+
+    dist = {start: 0}
+    previous = {}
+    heap = [(0, start)]
+    visited = set()
+
+    while heap:
+        d, town = heapq.heappop(heap)
+        if town in visited:
+            continue
+        visited.add(town)
+        if town == end:
+            break
+        for neighbour, km in graph[town].items():
+            new_d = d + km
+            if neighbour not in dist or new_d < dist[neighbour]:
+                dist[neighbour] = new_d
+                previous[neighbour] = town
+                heapq.heappush(heap, (new_d, neighbour))
+
+    if end not in dist:
+        return (None, [])
+
+    path = [end]
+    while path[-1] != start:
+        path.append(previous[path[-1]])
+    path.reverse()
+    return (dist[end], path)
