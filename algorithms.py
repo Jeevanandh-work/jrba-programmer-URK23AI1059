@@ -11,3 +11,30 @@ def binary_search(sorted_items, target):
         else:
             high = mid - 1
     return -1
+
+
+
+def merge_sort(items, key=None):
+    """Return a new list sorted ascending by key(item); stable, input unchanged."""
+    if key is None:
+        key = lambda x: x
+
+    if len(items) <= 1:
+        return list(items)
+
+    mid = len(items) // 2
+    left = merge_sort(items[:mid], key)
+    right = merge_sort(items[mid:], key)
+
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if key(left[i]) <= key(right[j]):
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged
