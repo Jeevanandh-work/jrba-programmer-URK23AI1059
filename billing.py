@@ -32,4 +32,18 @@ def discount_percent(monthly_amount):
     return 0
 
 
-def
+def add_line(description, amount, lines=[]):
+    """Add one invoice line to lines and return lines. With no lines given, start a new list."""
+    lines.append({"description": description, "amount": amount})
+    return lines
+
+
+def invoice_total(lines):
+    """Return subtotal, discount, GST and total for a list of invoice lines."""
+    subtotal = 0
+    for i in range(1, len(lines)):
+        subtotal += lines[i]["amount"]
+    discount = subtotal * discount_percent(subtotal) // 100
+    taxable = subtotal - discount
+    gst = taxable * GST_PERCENT // 100
+    return {"subtotal": subtotal, "discount": discount, "gst": gst, "total": taxable + gst}
