@@ -31,3 +31,9 @@ def test_round_up_kg_edge_cases():
     assert billing.round_up_kg(4.01) == 5
     assert billing.round_up_kg(0.2) == 1
     assert billing.round_up_kg(4) == 4
+
+def test_chargeable_weight_uses_higher_weight():
+    # volumetric 40*30*20/5000 = 4.8 kg is higher than actual 2 kg -> 5
+    assert billing.chargeable_weight(2, 40, 30, 20) == 5
+    # actual 7.2 kg is higher than volumetric 0.2 kg -> 8
+    assert billing.chargeable_weight(7.2, 10, 10, 10) == 8
