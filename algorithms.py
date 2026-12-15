@@ -38,3 +38,24 @@ def merge_sort(items, key=None):
     merged.extend(left[i:])
     merged.extend(right[j:])
     return merged
+
+
+
+def find_duplicates(ids):
+    """Return ids that appear more than once, each listed once, sorted A-Z."""
+    seen = set()
+    duplicates = set()
+    for item in ids:
+        if item in seen:
+            duplicates.add(item)
+        else:
+            seen.add(item)
+    return sorted(duplicates)
+
+
+def top_k_heaviest(parcels, k):
+    """Return ids of the k heaviest parcels, heaviest first; ties -> smaller id first."""
+    if k <= 0:
+        return []
+    ordered = sorted(parcels, key=lambda p: (-p[1], p[0]))
+    return [parcel_id for parcel_id, _ in ordered[:k]]
