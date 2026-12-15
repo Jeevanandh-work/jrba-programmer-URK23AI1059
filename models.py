@@ -57,3 +57,46 @@ class Parcel:
             raise InvalidStatusError(f"Cannot return a {self.status} parcel")
         self.status = "RETURNED"
         self.history.append(self.status)
+
+
+    def to_dict(self):
+        """Return the parcel's main details as a dictionary."""
+        return {
+            "parcel_id": self.parcel_id,
+            "sender": self.sender,
+            "destination": self.destination,
+            "service": self.service,
+            "weight_kg": self.weight_kg,
+            "charge": self.charge(),
+        }
+
+    def __repr__(self):
+        return (f"{type(self).__name__}('{self.parcel_id}', "
+                f"'{self.destination}', {self.weight_kg} kg, {self.status})")
+
+
+class StandardParcel(Parcel):
+    """Standard service: Rs 40 + Rs 20 per billable kg."""
+
+    service = "standard"
+
+    def charge(self):
+        return 40 + 20 * self.billable_kg()
+
+
+class ExpressParcel(Parcel):
+    """Express service: Rs 60 + Rs 30 per billable kg."""
+
+    service = "express"
+
+    def charge(self):
+        return 60 + 30 * self.billable_kg()
+
+
+class FragileParcel(StandardParcel):
+    """Fragile service: the standard charge + Rs 25 handling."""
+
+    service = "fragile"
+
+    def charge(self):
+        return super().charge() + 25
