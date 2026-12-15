@@ -100,3 +100,57 @@ class FragileParcel(StandardParcel):
 
     def charge(self):
         return super().charge() + 25
+
+
+SERVICE_CLASSES = {
+    "standard": StandardParcel,
+    "express": ExpressParcel,
+    "fragile": FragileParcel,
+}
+
+
+def make_parcel(parcel_id, sender, destination, weight_kg, service):
+    """Create the right Parcel subclass for the service name."""
+    key = service.strip().lower() if isinstance(service, str) else service
+    if key not in SERVICE_CLASSES:
+        raise ValueError(f"Unknown service: {service}")
+    return SERVICE_CLASSES[key](parcel_id, sender, destination, weight_kg)
+
+
+class Hub:
+    """A parcel hub that stores parcels by parcel_id."""
+
+    def __init__(self, name):
+        self.name = name
+        self._parcels = {}
+
+    def add(self, parcel):
+        """Add a parcel; a repeated parcel_id is not allowed."""
+        if parcel.parcel_id in self._parcels:
+            raise ValueError(f"Duplicate parcel id: {parcel.parcel_id}")
+        self._parcels[parcel.parcel_id] = parcel
+
+    def find(self, parcel_id):
+        """Return the parcel with this id, or None."""
+        return self._parcels.get(parcel_id)
+
+    def parcels_for(self, destination):
+        """Return parcels going to a destination, in the order added."""
+        return [p for p in self._parcels.values() if p.destination == destination]
+
+    def count_by_status(self):
+        """Return {status: number of parcels}."""
+        counts = {}
+        for p in self._parcels.values():
+            counts[p.status] = counts.get(p.status, 0) + 1
+        return counts
+
+    def total_revenue(self):
+        """Sum of charges, not counting RETURNED parcels."""
+        return sum(p.charge() for p in self._parcels.values() if p.status != "RETURNED")
+
+    def __len__(self):
+        return len(self._parcels)
+
+    def __iter__(self):
+        return iter(self._parcels.values())
